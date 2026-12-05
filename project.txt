@@ -1,0 +1,8 @@
+1. Reverse Proxy -squid 
+TAG: acl----> acl my_site_acl dst 192.168.56.155(squid ip)
+TAG: http_access ----> http_access allow my_site_acl
+TAG: http_port ----> http_port 3128 vhost defaultsite=192.168.56.153 (apache2 ip)
+TAG: cache_peer ----> cache_peer 192.168.56.153 parent 80 0 no-query originserver name=myServer (apache2 ip)
+TAG: cacher_peer_access ----> cache_peer_access myServer allow my_site_acl
+cache_peer_access myServer deny all
+
