@@ -46,3 +46,4 @@ bash
 ping 192.168.80.128
 ping 10.8.0.1
 ping 10.8.0.2
+all has to ping
