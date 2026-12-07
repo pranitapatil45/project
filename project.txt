@@ -1,4 +1,4 @@
-1. Reverse Proxy -squid 
+(1) Reverse Proxy -squid 
 TAG: acl----> acl my_site_acl dst 192.168.56.155(squid ip)
 TAG: http_access ----> http_access allow my_site_acl
 TAG: http_port ----> http_port 3128 vhost defaultsite=192.168.56.153 (apache2 ip)
@@ -6,3 +6,43 @@ TAG: cache_peer ----> cache_peer 192.168.56.153 parent 80 0 no-query originserve
 TAG: cacher_peer_access ----> cache_peer_access myServer allow my_site_acl
 cache_peer_access myServer deny all
 
+
+
+(2) Open vpn 
+- Debian Server
+
+sudo apt install openvpn
+nano server.conf
+proto udp
+port 1194
+dev tun
+auth none
+cipher none
+ifconfig 10.8.0.1 10.8.0.2
+verb 3
+
+sudo openvpn --config server.conf
+
+- Windows Client
+Download vpc & extract 
+open it from Path: C:\Program Files (x86)\OpenVPN Technologies\OpenVPN Client\core
+In that path Create client.conf (via Notepad as Admin) and paste:
+
+proto udp
+port 1194
+dev tun
+auth none
+cipher none
+ifconfig 10.8.0.2 10.8.0.1
+remote 192.168.80.136  (deb ip)
+verb 3
+
+In that path type cmd & open it & run
+openvpn --config client.conf
+
+- Testing (In Duplicate Debian Session)
+
+bash
+ping 192.168.80.128
+ping 10.8.0.1
+ping 10.8.0.2
