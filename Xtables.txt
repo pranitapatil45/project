@@ -1,0 +1,56 @@
+(1) XTABLES
+1. Install dependencies
+sudo apt update
+sudo apt install -y automake ca-certificates gcc libc6-dev libnet-cidr-lite-perl libtext-csv-xs-perl libxtables-dev linux-image-amd64 linux-headers-amd64 make pkg-config unzip wget xz-utils
+(sudo reboot)
+
+2. Extract using wget or WinSCP
+cd xtables-addons-3.26
+./configure
+sudo make 
+sudo make install
+
+3. verify installed script
+ls -l /usr/local/libexec/xtables-addons
+
+4. create working folder & download geoip csv
+cd 
+mkdir -p xtables
+cd xtables
+/usr/local/libexec/xtables-addons/xt_geoip_dl
+
+5. verify dbip-country-lite.csv is installed in xtables
+ls -l
+
+6. Build the GeoIP Database
+sudo mkdir -p /usr/share/xt_geoip
+sudo /usr/local/libexec/xtables-addons/xt_geoip_build -D /usr/share/xt_geoip /home/shuhari/xtables/*.csv
+
+7. Reload Kernel Modules & Verify geoip Match
+sudo depmod -a
+sudo iptables -m geoip -h
+
+8. Add iptables Rules to Block & Log Traffic (Example: China CN)
+sudo iptables -A INPUT -m geoip --src-cc CN -j LOG --log-level debug --log-prefix "<<< Traffic from China >>> "
+
+sudo iptables -A INPUT -m geoip --src-cc CN -j DROP
+
+sudo iptables -A OUTPUT -m geoip --dst-cc CN -j LOG --log-level debug --log-prefix "<<< Traffic to China >>> "
+
+sudo iptables -L -v
+
+sudo journalctl -f
+
+
+9. Open another VM2 & Give static ip to it
+address 114.114.114.114 
+netmask 255.255.255.255
+
+Run these commands latter 
+ip -br a
+sudo ip route add 192.168.80.101/32 dev ens33
+ping -c 3 192.168.80.101
+
+and latter see in deb1 the message will occur traffic from china....
+
+
