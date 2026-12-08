@@ -1,0 +1,119 @@
+1. Install dependencies of deb12   
+sudo apt-get update && sudo apt-get install -y bison ca-certificates flex gcc g++ \
+libdumbnet-dev libluajit-5.1-dev libnghttp2-dev libpcap-dev libpcre3-dev \
+libssl-dev libtirpc-dev make openssl wget zlib1g-dev
+
+( after dependency check this if it exist dont run step 11,12 if not exist then run 11,12th step)
+pcre-config --version
+
+2. Download file 
+(if it is in windows move it in debian by winscp)
+
+3. create working directory
+sudo mkdir -p /usr/src/snort_src
+
+4. move the zip file (downloded to this)
+sudo mv ~/daq-2.0.7.tar.gz /usr/src/snort_src/
+sudo mv snort-2.9.20.tar.gz /usr/src/snort_src/
+
+5. Move to Working dir & Extract the daq-2.0.7.tar.gz file
+cd /usr/src/snort_src 
+sudo tar -zxf daq-2.0.7.tar.gz
+
+6. Move to extracted daq-2.0.7 and configure
+cd /usr/src/snort_src/daq-2.0.7 
+sudo ./configure
+sudo make
+sudo make install
+sudo ldconfig   (just to check if anything left from configuration)
+
+7. Create the directory
+sudo mkdir -p /usr/include/rpc
+(now create softlink in it)
+sudo ln -s /usr/include/tirpc/rpc/* /usr/include/rpc/
+(Syntax_softlink: sudo ln -s <target> <link_location> )
+
+(second soft link command for netconfig.h)
+sudo ln -sf /usr/include/tirpc/netconfig.h /usr/include/
+
+8. Now extract snort-2.9.20.tar.gz
+cd /usr/src/snort_src 
+sudo tar -zxf snort-2.9.20.tar.gz
+
+9. move to extracted snort-2.9.20.tar.gz and configure
+cd /usr/src/snort_src/snort-2.9.20 
+sudo ./configure --enable-sourcefire
+
+11. verify that pcre-8.45 downloded or not 
+cd /usr/src/snort_src/snort-2.9.20
+sudo ./configure --enable-sourcefire --with-pcre-includes=/usr/local/include --with-pcre-libraries=/usr/local/lib
+
+12. extract, configure, make, make all
+cd /usr/src/snort_src 
+sudo tar -zxf pcre-8.45.tar.gz 
+cd pcre-8.45 
+sudo ./configure 
+sudo make 
+sudo make install 
+sudo ldconfig
+
+
+13. check the interface & run snort
+ip -br a
+sudo snort -i ens33
+(it should capture live packets then stop it using ctrl + c)
+
+14. create group & user
+sudo groupadd snort 
+sudo useradd snort -r -s /usr/sbin/nologin -c SNORT_IDS -g snort
+
+15. create snort directories
+sudo mkdir -p /etc/snort/rules /var/log/snort /usr/local/lib/snort_dynamicrules
+
+16.copy the configuration (.conf*) and mapping (.map) files from the Snort source directory into /etc/snort/
+sudo cp /usr/src/snort_src/snort-2.9.20/etc/*.conf* /etc/snort/ && sudo cp /usr/src/snort_src/snort-2.9.20/etc/*.map /etc/snort/
+
+17. create the three empty rule files inside /etc/snort/rules
+sudo touch /etc/snort/rules/white_list.rules
+sudo touch /etc/snort/rules/black_list.rules
+sudo touch /etc/snort/rules/local.rules
+
+18. set permission for /etc/snort/ & change ownership to snort
+sudo chmod -R 5775 /etc/snort/
+sudo chown -R snort:snort /etc/snort/
+
+19. set permission for /var/log/snort & change ownership to snort
+sudo chmod -R 5775 /var/log/snort/
+sudo chown -R snort:snort /var/log/snort/
+
+20. set permission for /usr/local/lib/snort_dynamicrules/ & change ownership to snort
+sudo chmod -R 5775 /usr/local/lib/snort_dynamicrules/
+sudo chown -R snort:snort /usr/local/lib/snort_dynamicrules/
+
+21. open configuration file 
+sudo nano /etc/snort/snort.conf
+
+22. serach for RULE_PATH (change 5 path)
+var RULE_PATH /etc/snort/rules
+var SO_RULE_PATH /etc/snort/so_rules
+var PREPROC_RULE_PATH /etc/snort/preproc_rules
+var WHITE_LIST_PATH /etc/snort/rules
+var BLACK_LIST_PATH /etc/snort/rules
+
+23. search for  site specific rules and 3 lies 
+include $RULE_PATH/local.rules
+include $RULE_PATH/white_list.rules
+include $RULE_PATH/black_list.rules
+
+(remaing comment all lines till step 8 come almost 50 lines)
+
+24. add this in local.rules
+sudo nano /etc/snort/rules/local.rules
+alert icmp any any -> $HOME_NET any (msg:"ICMP Ping Detected"; sid:1000001; rev:1;)
+
+25. test 
+sudo snort -T -c /etc/snort/snort.conf
+
+25. Run Live Detection
+sudo snort -i ens33 -u snort -g snort -c /etc/snort/snort.conf -A console
+(after this command ping from base machine cmd or vm win with deb ip, icmp packet will seen with alert msg)
