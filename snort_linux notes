@@ -3,7 +3,7 @@ sudo apt-get update && sudo apt-get install -y bison ca-certificates flex gcc g+
 libdumbnet-dev libluajit-5.1-dev libnghttp2-dev libpcap-dev libpcre3-dev \
 libssl-dev libtirpc-dev make openssl wget zlib1g-dev
 
-( after dependency check this if it exist dont run step 11,12 if not exist then run 11,12th step)
+(after dependency check this if it exist dont run step 11,12 if not exist then run 11,12th step)
 pcre-config --version
 
 2. Download file 
