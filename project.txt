@@ -57,3 +57,12 @@ ping -S 10.8.0.2 10.8.0.1
 
 see the packets on machine where tcp dump is performed 
 (tithe win ip ---- deb ip disel)
+
+
+
+dependencies nagios 
+nagios 
+apache2 apache2-utils autoconf gcc libc6 libgd-dev libkrb5-dev libssl-dev make php python3 tree unzip wget openssl
+
+nagios plugins
+automake autotools-dev libmcrypt-dev libssl-dev libnet-snmp-perl snmp bc build-essential dc gawk gettext  
